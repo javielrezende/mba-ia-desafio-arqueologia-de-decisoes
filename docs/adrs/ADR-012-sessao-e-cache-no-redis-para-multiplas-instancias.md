@@ -4,6 +4,7 @@
 **depends on:**
 - [ADR-006: Fila Redis com worker dedicado e um job por lembrete](ADR-006-fila-redis-com-worker-dedicado-para-lembretes.md)
 - [ADR-010: Migração da VPS para a AWS (RDS, ElastiCache, balanceador e worker em contêiner)](ADR-010-migracao-da-vps-para-aws.md)
+**relates to:** [ADR-011: Anexos no S3 com URL pré-assinada de curta duração](ADR-011-anexos-no-s3-com-url-pre-assinada.md)
 
 ## Contexto e Problema
 
@@ -34,7 +35,7 @@ Opção escolhida: sessão e cache no Redis, porque o Redis já estava disponív
 ### Negativas
 
 - O Redis passa a ser dependência do login (sessão), além da fila.
-- Sessão, cache e fila compartilham a mesma conexão Redis.
+- Sessão, cache e fila usam o mesmo servidor Redis (ElastiCache em produção): sessão e fila na conexão `default` e cache na conexão `cache`, que usa outro banco lógico (`REDIS_CACHE_DB`, padrão 1, em `config/database.php`; store `redis` em `config/cache.php`).
 
 **Needs Input:** o que acontece com as sessões se o Redis cair ou reiniciar, e qual a política de persistência e de despejo do ElastiCache? Nenhuma fonte diz.
 

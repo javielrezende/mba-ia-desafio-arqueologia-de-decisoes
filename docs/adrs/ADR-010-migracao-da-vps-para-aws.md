@@ -19,20 +19,22 @@ No repositório restam as consequências: a aplicação passou a rodar atrás de
 
 ## Decisão
 
-Migrar a produção da VPS única para a AWS, usando serviços gerenciados (banco relacional e Redis), aplicação atrás de balanceador de carga e worker e agendador em contêineres próprios. A VPS foi aposentada e seu deploy por script removido.
+Migrar a produção da VPS única para a AWS, com banco no RDS, Redis no ElastiCache, a aplicação preparada para rodar atrás de balanceador de carga (`69b2887`) e o worker rodando lá ("RDS, ElastiCache, aplicação e worker rodando lá", Slack 2021-06-07; o postmortem de 2022-04 descreve "um contêiner de worker"). A VPS foi aposentada e seu deploy por script removido (`cad4e26`).
 
-**Needs Input:** quem decidiu e quando? Só se sabe que a migração terminou em 2021-06-04 (sexta) e foi anunciada em 2021-06-07; a data da decisão em si não está registrada.
+O agendador em contêiner próprio (`d93c79b`, 2021-06-15) e a rota de health check (`3f8c39d`, 2021-06-22) vieram depois da migração concluída, por Thiago, sem discussão registrada; ficam aqui como ajustes decorrentes, não como parte do que foi decidido.
+
+O primeiro rastro é `69b2887` (2021-05-11, Rafael Lima, "configuração para rodar atrás do load balancer"): em maio a migração já estava decidida e em preparo. Ela terminou em 2021-06-04 (sexta) e foi anunciada em 2021-06-07, data adotada por ser o primeiro registro escrito da decisão nas fontes. **Needs Input:** quem decidiu migrar e quando, antes de 2021-05-11? Não há registro.
 
 ## Consequências
 
 ### Positivas
 
-- A operação de banco, Redis e hospedagem passou a depender de serviços gerenciados, e o deploy passou a ser feito pela pipeline (segundo o postmortem de 2022-04).
+- O deploy passou a ser feito pela pipeline (postmortem de 2022-04: "atualiza o código nas duas instâncias, roda `php artisan tenants:migrate` e reinicia o worker").
 - Habilitou decisões posteriores que usam a mesma infraestrutura, como a segunda instância atrás do balanceador (2021-08) e o aproveitamento do Redis do ElastiCache.
 
 ### Negativas
 
-- Toda a operação (banco, Redis, hospedagem, deploy, logs) passou a depender da AWS, com mudança de modelo operacional.
+- **Needs Input:** que custos ou dependências o time aceitou ao ir para a AWS? As fontes não registram.
 - A infraestrutura não está versionada no repositório (sem definição das instâncias nem CI/CD), então a topologia só é conhecida por rastros.
 
 ## Divergências entre Fontes

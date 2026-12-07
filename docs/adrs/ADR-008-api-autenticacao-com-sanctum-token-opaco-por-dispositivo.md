@@ -29,18 +29,18 @@ A instalação do pacote veio em 2021-03-02 e o login do paciente por token em 2
 
 ### Positivas
 
-- Revogação imediata: apagar o token derruba o acesso, o que atende os casos de celular perdido e de paciente bloqueado pela clínica.
+- O modelo permite revogar um acesso apagando a linha do token (Rafael, 10:27), que era o requisito levantado para celular perdido e paciente bloqueado. **Needs Input:** existe fluxo de revogação (manual ou pelo banco)? O código não tem rota de logout nem bloqueio de paciente: `routes/api.php` só expõe `POST /auth/token` sem autenticação.
 - Uma dependência de terceiro a menos, por ser pacote oficial do Laravel.
 - O tenant da API passa a ser o do dono do token: em 2022-07-12 o commit `9356b12` removeu o cabeçalho de clínica e adotou essa regra, e a ata de 2022-05-20 já previa "do token, na API".
 
 ### Negativas
 
-- Cada requisição consulta a tabela de tokens, ao contrário da validação sem banco do JWT. As fontes não discutem esse custo. **Needs Input:** houve avaliação de carga de leitura da tabela de tokens?
+- **Needs Input:** houve avaliação do custo de validar o token no banco a cada requisição? As fontes não discutem custos do Sanctum.
 - Os tokens não expiram por configuração (expiração nula no HEAD), mesmo depois de a migration de expiração entrar no upgrade do Laravel 10. **Needs Input:** a ausência de expiração foi uma escolha? Nenhuma fonte diz.
 
 ## Divergências entre Fontes
 
-- **Onde fica o token e como o tenant é identificado.** O Slack de 2021-02-18 15:20 previa o token no schema da clínica, com o cabeçalho `X-Clinica` e um middleware ajustando o `search_path` antes do Sanctum (implementado em `e75f608`). A ata de 2022-05-20 diz que o tenant vem "do usuário logado (ou do token, na API)". No código, o cabeçalho ficou até `9356b12` (2022-07-12) e hoje o tenant vem do dono do token, com a tabela de tokens no schema `public` (`08fab1a`). Foi adotada a versão do código no HEAD, apoiada na ata, porque descreve o que está em vigor; a do Slack de 2021-02-18 vale só para o período até a migração para schema único. O login ainda recebe o campo de clínica. **Needs Input:** por que o login mantém o campo de clínica no modelo de schema único? Nenhuma fonte explica.
+- **Onde fica o token e como o tenant é identificado.** O Slack de 2021-02-18 15:20 previa o token no schema da clínica, com o cabeçalho `X-Clinica` e um middleware ajustando o `search_path` antes do Sanctum (implementado em `e75f608`). A ata de 2022-05-20 diz que o tenant vem "do usuário logado (ou do token, na API)". No código, o cabeçalho ficou até `9356b12` (2022-07-12) e hoje o tenant vem do dono do token, com a tabela de tokens no schema `public` (`08fab1a`). Foi adotada a versão do código no HEAD, apoiada na ata, porque descreve o que está em vigor; a do Slack de 2021-02-18 vale só para o período até a migração para schema único. O login ainda recebe o campo de clínica: o `AuthController` define o tenant pelo slug antes de buscar o paciente, e o e-mail do paciente é único só dentro da clínica (`unique(['tenant_id', 'email'])` em `database/migrations/2022_06_09_162000_add_tenant_id_to_tabelas_da_clinica.php`, de `08fab1a`). Em 2021 Beatriz já dizia que "o paciente loga antes de a gente saber a clínica" (Slack 2021-02-18). **Needs Input:** confirmar que é esse o motivo de manter o campo no schema único; nenhuma fonte o declara.
 - **Motivo da escolha.** Só o Slack de 2021-02-17 dá motivo (revogação e dependência oficial); nenhuma outra fonte diverge.
 - `docs/ARQUITETURA.md` não registra esta decisão e afirma que pacientes não acessam o sistema, o que não se sustenta diante do app e da API. Foi adotado o código.
 

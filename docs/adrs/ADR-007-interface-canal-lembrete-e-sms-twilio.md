@@ -24,27 +24,26 @@ Escolha do canal por clínica (Juliana, 10:25) também foi levantada e adiada. O
 
 Opção escolhida: interface de canal plugável com SMS via Twilio, porque o e-mail não resolvia as faltas e a interface evita que o job dependa de um fornecedor ("quando vier whatsapp é só mais uma", Rafael, 10:24). O Twilio foi escolhido por ter API simples e número brasileiro. Um único canal vale para todas as clínicas, configurado no `.env`.
 
-O SMS entrou em produção nas 3 parceiras em 2020-03-16 (`ecca671`), data em que o padrão de `LEMBRETES_CANAL` passou de e-mail para SMS. O e-mail permaneceu como implementação da interface e só foi removido do código em `5b4aca3` (2023-12-05). Por que a remoção só ocorreu em 2023-12: **Needs Input:** `5b4aca3` não tem rastro em `contexto/` e a mensagem não explica.
+A interface e o provedor de SMS foram decididos na mesma conversa (2020-03-10, 10:18 a 10:24), como uma resposta só ao problema das faltas: o Twilio é a primeira implementação da interface e não teve discussão própria. Por isso ficam em uma ADR.
+
+O SMS entrou em produção nas 3 parceiras em 2020-03-16 (`ecca671`), data em que o padrão de `LEMBRETES_CANAL` passou de e-mail para SMS. O e-mail permaneceu como implementação da interface até 2023: deixou de ser selecionável em `16d93d2` (2023-09-12), cuja `app/Lembretes/FabricaDeCanais.php` só reconhece `whatsapp` e `sms`, e a classe foi apagada em `5b4aca3` (2023-12-05). Por que a remoção só ocorreu em 2023-12: **Needs Input:** `5b4aca3` não tem rastro em `contexto/` e a mensagem não explica.
 
 ## Consequências
 
 ### Positivas
 
-- A interface foi o ponto de extensão que permitiu acrescentar o WhatsApp em 2023 "quase sem mexer no job" (Slack geral, 2023-09-12 10:05; Juliana: "a interface de 2020 se pagou").
+- A interface foi o ponto de extensão que permitiu acrescentar o WhatsApp em 2023 ("quase não mexemos no job", Marcos, Slack #geral 2023-09-12 10:05; "a interface de 2020 se pagou", Juliana, 10:06).
 - O job fica desacoplado do fornecedor de SMS.
 - A interface passou a ter outras implementações além de e-mail e SMS: um canal de log para desenvolvimento (`8e6ba6a`, 2020-07-08), com testes dos canais em `4c4d6a8` (2020-05-06).
 
 ### Negativas
 
-- Abstração antecipada para um canal (WhatsApp) que só chegou três anos depois.
 - Dependência de um fornecedor para SMS; o SMS é caro por mensagem (Rafael, 2023-09-12).
 - Um canal único para todas as clínicas, com credenciais globais no `.env`; a escolha por clínica, adiada em 2020, não aparece retomada nas fontes.
-- Paciente sem telefone e sem WhatsApp fica sem lembrete, porque a cadeia atual só tem WhatsApp e SMS. **Needs Input:** isso foi consequência aceita ou não considerada?
 
 ## Divergências entre Fontes
 
-- **Assinatura da interface:** o Slack de 2020-03-10 10:24 descreve a interface só com o envio; o código no HEAD tem também identificação do canal e verificação de aceitação, acrescentadas em `16d93d2` (2023-09-12). Adotado o código no HEAD para o estado atual e o Slack para a decisão original, pois é evolução, não conflito.
-- **Saída do e-mail:** o Slack de 2020-03-10 10:24 ("o e-mail vira só uma implementação") mostra que a troca de canal não removeu o e-mail, mas quem lê só a conversa pode supor que ele saiu em 2020. Adotado o histórico git (`5b4aca3`, 2023-12-05), que registra a remoção real.
+- **Assinatura da interface:** o Slack de 2020-03-10 10:24 descreve a interface só com o envio; o código de `850b301` já traz também a identificação do canal (`nome()`), e a verificação de aceitação (`aceita()`) foi acrescentada em `16d93d2` (2023-09-12). Adotado o código no HEAD para o estado atual e o Slack para a decisão original, pois é evolução, não conflito.
 - **`docs/ARQUITETURA.md`:** diz que os pacientes "só recebem os lembretes por e-mail", o que está desatualizado. Adotados o código e o Slack, por serem posteriores e mais próximos do comportamento real.
 
 ## Evidências

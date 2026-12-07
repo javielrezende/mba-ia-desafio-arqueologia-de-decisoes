@@ -2,12 +2,13 @@
 **Status:** Accepted
 **Data:** 2021-02-17
 **depends on:** [ADR-003: Monólito Laravel com telas renderizadas em Blade, sem front-end separado](ADR-003-monolito-laravel-blade-sem-frontend-separado.md)
+**relates to:** [ADR-008: Autenticação da API com Laravel Sanctum (token opaco por dispositivo) em vez de JWT](ADR-008-api-autenticacao-com-sanctum-token-opaco-por-dispositivo.md)
 
 ## Contexto e Problema
 
 O app do paciente (primeira versão: consultar horários livres, marcar, listar e cancelar agendamentos) precisava de uma interface para falar com o sistema. Até então, `docs/ARQUITETURA.md` dizia que os pacientes não acessavam o sistema e previa, como próximo passo, um app em React Native consumindo uma API GraphQL.
 
-O cliente é um app de loja, que o time não controla e não força a atualização: segundo o Slack de 2021-02-17, "tem paciente que vai ficar meses com a versão velha instalada". O contrato da API, portanto, não pode quebrar para quem está com versão antiga. A ata de 2019 deixou a revisão do desenho "se houver app ou front mais rico" em aberto, e em 2021 a API foi colocada no mesmo monólito Laravel.
+O cliente é um app de loja, que o time não controla e não força a atualização: segundo o Slack de 2021-02-17, "tem paciente que vai ficar meses com a versão velha instalada". O contrato da API, portanto, não pode quebrar para quem está com versão antiga. Ao descartar Node com SPA em React, a ata de 2019 registrou que "pode fazer sentido rever no futuro se houver app ou front mais rico". Em 2021 a API foi colocada no mesmo monólito Laravel ("a api mora no mesmo monolito, em routes/api.php", Rafael, Slack 2021-02-17 10:03), sem registro de que essa revisão tenha sido feita.
 
 ## Opções Consideradas
 
@@ -27,9 +28,8 @@ O motivo registrado para a versão na URL é que ela é mais fácil de enxergar 
 
 ### Positivas
 
-- O contrato da `v1` fica estável para apps antigos: desde a entrada em produção (2021-03-24) só houve evolução compatível, e o app 3.0 continua em /api/v1 sem precisar de `v2` (Slack 2023-08-01).
+- Até 2023 não foi preciso criar `v2`: o app 3.0 continua em /api/v1 (Slack 2023-08-01), e no upgrade para o Laravel 10, à pergunta de Beatriz "a api não mudou nada pra fora, né?", Rafael respondeu "nada, só dependência" (Slack 2023-07-05).
 - A versão aparece nos logs e na rota, sem depender de cabeçalhos.
-- A API compartilha o monólito, o que evita um segundo serviço para operar.
 
 ### Negativas
 
@@ -39,9 +39,8 @@ O motivo registrado para a versão na URL é que ela é mais fácil de enxergar 
 
 ## Divergências entre Fontes
 
-- **Estilo da API**: `docs/ARQUITETURA.md` (2019) previa GraphQL para o app; o código e o Slack de 2021-02-17 têm REST. Adotado o Slack e o código, porque são posteriores e correspondem ao que está em produção; GraphQL não aparece em nenhum arquivo nem commit, e o documento de 2019 não foi atualizado depois de `dd800dc`.
-- **Quem acessa o sistema**: `docs/ARQUITETURA.md` diz que os pacientes não acessam o sistema; desde `4381c6b` (2021-03-02) acessam pela API. Adotado o código, por ser o estado real.
-- **Onde mora a API**: a ata de 2019 descartou back-end e front separados, com a ressalva de rever "se houver app". Em 2021 a API ficou no monólito (Slack 2021-02-17 10:03). Adotado o Slack de 2021, por ser a decisão mais recente; ele não registra se a revisão sugerida em 2019 foi considerada.
+- **Estilo da API**: `docs/ARQUITETURA.md` (2019) previa GraphQL para o app; o código e o Slack de 2021-02-17 têm REST. Adotado o Slack e o código, porque são posteriores e correspondem ao que está em produção; GraphQL não aparece no código nem em commit de código, só na seção "Próximos passos" de `docs/ARQUITETURA.md` (`fd9a487`), e o documento de 2019 não foi atualizado depois de `dd800dc`.
+- **Quem acessa o sistema**: `docs/ARQUITETURA.md` diz que os pacientes não acessam o sistema; desde o login do paciente por token (`e75f608`, 2021-03-04) e a entrada da /api/v1 em produção (Slack 2021-03-24 10:05) acessam pela API. Adotado o código, por ser o estado real.
 
 ## Evidências
 

@@ -9,7 +9,7 @@ Em 2023-05-09, clínicas grandes reclamaram da busca de pacientes: nomes digitad
 
 Rafael Lima aprovou a proposta explicitamente como teste temporário: "é teste. duas semanas e a gente decide". A decisão registrada, portanto, foi a de experimentar, não a de adotar a tecnologia em definitivo.
 
-**Needs Input:** onde o Meilisearch rodou (produção ou só staging)? O compose usava ambiente de desenvolvimento e o Slack diz apenas "num container do lado do worker".
+As fontes indicam uso com dados reais de clínica: em 2023-05-18 "a busca por nome do painel tá usando o Scout" (Marcos), em 2023-05-24 o índice da Serra Azul ficou desatualizado e "paciente novo não aparecia na busca" (Juliana), e o container foi desligado em 2023-06-07 (Thiago). Só o compose de desenvolvimento usa `MEILI_ENV: development`. **Needs Input:** confirmação formal de que o teste rodou em produção; nenhuma fonte usa a palavra.
 
 ## Opções Consideradas
 
@@ -22,7 +22,7 @@ Rafael Lima aprovou a proposta explicitamente como teste temporário: "é teste.
 
 Foi aprovado um teste de duas semanas com Scout e Meilisearch. Entre 2023-05-16 e 2023-05-18 a prova de conceito foi implementada em três commits: integração do Scout no modelo de paciente, serviço do Meilisearch no compose e indexação usada pela listagem de pacientes.
 
-Em 2023-06-06 Marcos concluiu "não compensou" e a equipe decidiu não adotar a tecnologia. Os três commits foram revertidos no mesmo dia e o container foi desligado em 2023-06-07. A busca continua no banco.
+Em 2023-06-06 Marcos concluiu "não compensou" e a equipe decidiu não adotar a tecnologia. Os motivos registrados: "é mais um serviço pra manter (índice, reindexação quando falha, backup, alerta), e pro volume atual a diferença foi pequena" (Marcos, 10:31) e "a maior clínica tem uns 30 mil pacientes. a busca de hoje no banco dá conta, e se precisar dá pra melhorar o filtro por nome" (Thiago, 10:32). Rafael aprovou a reversão ("era pra isso que servia o teste"). Os três commits foram revertidos no mesmo dia e o container foi desligado em 2023-06-07. A busca continua no banco.
 
 **Por que o Status é Rejected:** a abordagem nunca foi aceita como decisão definitiva (era um teste), então não é Deprecated. Também não há decisão substituta registrada, já que a busca permaneceu no banco, então não é Superseded. A proposta foi avaliada e recusada ao fim do teste.
 

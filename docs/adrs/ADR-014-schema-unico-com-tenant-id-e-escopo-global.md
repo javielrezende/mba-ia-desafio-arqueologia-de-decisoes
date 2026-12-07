@@ -3,6 +3,7 @@
 **Data:** 2022-05-20
 **supersedes:** [ADR-005: Isolamento por clínica com um schema PostgreSQL por clínica](ADR-005-schema-postgres-por-clinica-com-search-path.md)
 **depends on:** [ADR-013: Criptografia de campo para CPF e notas clínicas, com hash para busca por CPF](ADR-013-criptografia-de-campo-cpf-notas-clinicas-e-cpf-hash.md)
+**relates to:** [ADR-008: Autenticação da API com Laravel Sanctum (token opaco por dispositivo) em vez de JWT](ADR-008-api-autenticacao-com-sanctum-token-opaco-por-dispositivo.md)
 
 ## Contexto e Problema
 
@@ -10,7 +11,7 @@ O isolamento entre clínicas era feito com um schema PostgreSQL por clínica. No
 
 O problema registrado é o tempo de migration, que cresce com o número de clínicas, e o estado misto durante o deploy. Os dados são de saúde e estão sob a LGPD, então o isolamento entre clínicas precisava continuar garantido.
 
-**Needs Input:** quem propôs unificar a base e quando? O e-mail da DPO de 2022-05-03 responde a uma consulta feita em call de 2022-05-02, sem registro, anterior à reunião de decisão.
+A ata atribui a proposta (d) a Rafael e Marcos, e o e-mail da DPO de 2022-05-03 mostra que Rafael e Helena já a consultavam sobre a unificação em uma call em 2022-05-02 ("a equipe está avaliando"). **Needs Input:** quem levantou a ideia de unificar, e quando, antes de 2022-05-02? A call não tem registro.
 
 ## Opções Consideradas
 
@@ -48,9 +49,10 @@ O motivo registrado na ata é o deploy: a migration roda uma vez, independenteme
 1. **Motivo da unificação.**
    - Ata 2022-05-20: o motivo é o deploy. A economia de RDS "não foi motivo da escolha"; Rafael pediu para não vender a mudança internamente como economia. Foi citada apenas como efeito colateral bem-vindo.
    - Slack #geral 2023-10-17 (Helena): "a unificação do banco foi pra economizar no RDS". Thiago confirma que a conta caiu.
-   - **Fonte adotada: a ata (deploy).** Ela é contemporânea à decisão, tem a afirmação explícita e a recomendação de Rafael, e o postmortem de 2022-04-14 confirma o deploy como gatilho. Helena não consta entre os participantes da ata e falou 16 meses depois; a fala de Thiago confirma o efeito (a conta caiu), não o motivo, o que é compatível com a ata. A economia fica registrada como consequência.
+   - **Fonte adotada: a ata (deploy).** Ela é contemporânea à decisão, tem a afirmação explícita e a recomendação de Rafael, e o postmortem de 2022-04-14 confirma o deploy como gatilho. Helena participou da consulta à DPO (2022-05-02 e 2022-05-03), mas não consta entre os participantes da ata e falou 16 meses depois; a ata é adotada pela afirmação explícita de que a economia "não foi motivo da escolha"; a fala de Thiago confirma o efeito (a conta caiu), não o motivo, o que é compatível com a ata. A economia fica registrada como consequência.
 2. **Identificação do tenant na API.** A ata prevê tenant "do token, na API". Entre 2022-06-28 (`827b1b7`) e 2022-07-12 (`9356b12`) a API identificou o tenant por cabeçalho; a correção passou a usar o dono do token. Foi adotada a ata, por ser o desenho decidido e o estado vigente no HEAD. **Needs Input:** algum cliente acessou dados de outra clínica nesse intervalo? Nenhuma fonte registra.
 3. **Tenant nos jobs.** A ata diz que os jobs carregam o tenant no payload; o código no HEAD não faz isso (o job de lembrete recebe só o identificador do agendamento e roda sem contexto de tenant). Foi adotado o código, por ser o comportamento em vigor; o motivo da diferença não está registrado.
+4. **Documento desatualizado.** `docs/ARQUITETURA.md` ainda descreve o schema por clínica, o middleware que ajusta o `search_path` e o comando de migration por clínica; o arquivo não muda desde `dd800dc` (2019-07-03). Foram adotados o código e a ata.
 
 ## Evidências
 
@@ -59,6 +61,7 @@ Commits:
 - `396964c` 2022-06-07 feat: escopo global de tenant nos models
 - `e75b0d0` 2022-06-08 feat: middleware IdentificarTenant
 - `08fab1a` 2022-06-09 feat: tabelas da clínica no schema public com tenant_id
+- `f60eb60` 2022-06-14 chore: comando para copiar os dados dos schemas
 - `f61f605` 2022-06-21 test: isolamento entre clínicas
 - `827b1b7` 2022-06-28 refactor: remove schema por clínica
 - `9356b12` 2022-07-12 fix(api): tenant identificado pelo dono do token
