@@ -1,0 +1,44 @@
+@startuml horalis-c1
+!pragma charset UTF-8
+!include <C4/C4_Context>
+
+title C1 • System Context - Horalis
+
+LAYOUT_LEFT_RIGHT()
+
+Person(equipe, "Equipe da clínica", "Recepção, administração e profissionais que operam a agenda")
+Person(paciente, "Paciente", "Consulta horários, marca, reagenda e cancela consultas")
+
+System(horalis, "Horalis", "SaaS multi-clínica de agendamento com painel web, API para o app e lembretes automáticos")
+
+System_Ext(app_paciente, "App do paciente", "Aplicativo móvel mantido fora deste repositório")
+System_Ext(whatsapp, "WhatsApp Cloud API (Meta)", "Envio de lembretes por template aprovado")
+System_Ext(twilio, "Twilio", "Envio de lembretes por SMS")
+System_Ext(s3, "Object storage S3", "Armazena os anexos dos agendamentos")
+System_Ext(sentry, "Sentry", "Captura de exceções da aplicação")
+
+Rel(equipe, horalis, "Gerencia agenda, pacientes e anexos pelo painel web")
+Rel(paciente, app_paciente, "Usa")
+Rel(app_paciente, horalis, "Consulta horários e gerencia agendamentos pela API REST")
+Rel(horalis, whatsapp, "Envia lembretes de consulta")
+Rel(horalis, twilio, "Envia lembretes por SMS quando o WhatsApp falha ou não há opt-in")
+Rel(horalis, s3, "Guarda e lê anexos")
+Rel(horalis, sentry, "Reporta exceções")
+Rel(whatsapp, paciente, "Entrega lembrete")
+Rel(twilio, paciente, "Entrega lembrete")
+
+note right of horalis
+  Isolamento
+  • Uma base compartilhada entre clínicas
+  • Cada clínica é um tenant lógico
+  Lembretes
+  • WhatsApp com fallback para SMS
+end note
+
+note right of s3
+  Ambiente
+  • Em dev: s3mock
+end note
+
+SHOW_LEGEND()
+@enduml
