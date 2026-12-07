@@ -1,0 +1,54 @@
+@startuml horalis-c2
+!pragma charset UTF-8
+!include <C4/C4_Container>
+
+title C2 • Container - Horalis
+
+LAYOUT_TOP_DOWN()
+
+Person(equipe, "Equipe da clínica", "Recepção, administração e profissionais")
+Container_Ext(app_mobile, "App do paciente", "App móvel", "Cliente externo da API, fora deste repositório")
+
+System_Boundary(horalis, "Horalis") {
+    Container(nginx, "nginx", "nginx 1.27", "Ponto de entrada HTTP e arquivos estáticos")
+    Container(app, "app", "PHP 8.2, Laravel 10, php-fpm", "Painel Blade, API /api/v1 e regras de agenda")
+    Container(worker, "worker", "PHP 8.2, Laravel queue:work", "Consome filas notificacoes e default")
+    Container(scheduler, "scheduler", "PHP 8.2, Laravel schedule:work", "Enfileira lembretes a cada 10 minutos")
+    ContainerDb(postgres, "postgres", "PostgreSQL 16", "Dados de negócio, tokens e jobs falhos")
+    ContainerDb(redis, "redis", "Redis 7.2", "Fila, sessão, cache e locks")
+}
+
+ContainerDb_Ext(s3, "S3", "Object storage S3", "Bucket horalis-anexos com os anexos")
+System_Ext(whatsapp, "WhatsApp Cloud API", "API da Meta para lembretes")
+System_Ext(twilio, "Twilio", "SMS de lembretes")
+System_Ext(sentry, "Sentry", "Captura de exceções")
+
+Rel(equipe, nginx, "Usa o painel", "HTTP/HTML")
+Rel(app_mobile, nginx, "Chama a API", "HTTP/JSON")
+Rel(nginx, app, "Encaminha requisições PHP", "FastCGI")
+Rel(app, postgres, "Lê e grava", "SQL/TCP 5432")
+Rel(app, redis, "Sessão, cache e fila", "Redis protocol")
+Rel(app, s3, "Grava anexos e gera URL pré-assinada", "S3 API/HTTPS")
+Rel(app, sentry, "Reporta exceções", "HTTPS")
+Rel(scheduler, postgres, "Lê agendamentos por tenant", "SQL/TCP 5432")
+Rel(scheduler, redis, "Enfileira jobs e deduplica", "Redis protocol")
+Rel(worker, redis, "Consome jobs", "Redis protocol")
+Rel(worker, postgres, "Lê dados e marca envio", "SQL/TCP 5432")
+Rel(worker, whatsapp, "Envia lembrete", "HTTPS/JSON")
+Rel(worker, twilio, "Envia SMS de fallback", "HTTPS/REST")
+Rel(worker, sentry, "Reporta exceções", "HTTPS")
+
+note right of app
+  Código compartilhado
+  • app, worker e scheduler usam a mesma imagem
+  • Mudam apenas o comando de execução
+end note
+
+note right of s3
+  Ambiente
+  • Em dev: s3mock (adobe/s3mock)
+  • Produção: topologia não definida
+end note
+
+SHOW_LEGEND()
+@enduml

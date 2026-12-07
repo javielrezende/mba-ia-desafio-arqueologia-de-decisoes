@@ -1,0 +1,71 @@
+@startuml horalis-c3
+!pragma charset UTF-8
+!include <C4/C4_Component>
+
+title C3 • Component - Horalis / app
+
+LAYOUT_LEFT_RIGHT()
+
+Container_Ext(nginx, "nginx", "nginx 1.27", "Encaminha PHP por FastCGI")
+ContainerDb_Ext(postgres, "postgres", "PostgreSQL 16", "Dados de negócio")
+ContainerDb_Ext(redis, "redis", "Redis 7.2", "Fila, sessão, cache e locks")
+ContainerDb_Ext(s3, "S3", "Object storage S3", "Anexos")
+System_Ext(whatsapp, "WhatsApp Cloud API", "Lembretes")
+System_Ext(twilio, "Twilio", "SMS")
+System_Ext(sentry, "Sentry", "Exceções")
+
+Container_Boundary(app, "app (PHP 8.2, Laravel 10)") {
+    Component(painel, "Painel Web", "Controllers e views Blade", "Telas da recepção, login por sessão e /health")
+    Component(api, "API do Paciente", "Controllers /api/v1, Sanctum", "Auth por token, horários e agendamentos")
+    Component(tenancy, "Tenancy", "IdentificarTenant, TenantContext, TenantScope", "Resolve tenant e filtra consultas por tenant_id")
+    Component(agenda, "Agenda", "Disponibilidade, Models Eloquent", "Horários livres, conflitos, bloqueios e feriados")
+    Component(eventos, "Eventos de status", "AgendamentoStatusAlterado e listeners", "Registra mudança e marca a lista de espera como avisada (sem enviar mensagem)")
+    Component(anexos, "Anexos", "ArmazenamentoAnexos, Flysystem S3", "Grava arquivos e gera URL temporária de 10 min")
+    Component(cripto, "Criptografia", "Cast encrypted, HashCpf", "Protege CPF e notas clínicas; HMAC do CPF")
+    Component(lembretes, "Lembretes", "EnfileirarLembretes, EnviarLembreteAgendamento", "Seleciona agendamentos e envia pelo canal")
+    Component(canais, "Canais de lembrete", "CanalLembrete, CanalComFallback, FabricaDeCanais", "WhatsApp com fallback para SMS")
+}
+
+Rel(nginx, painel, "Encaminha requisições", "FastCGI")
+Rel(nginx, api, "Encaminha requisições", "FastCGI")
+Rel(painel, tenancy, "Passa pelo middleware tenant")
+Rel(api, tenancy, "Passa pelo middleware tenant")
+Rel(painel, agenda, "Valida e cria agendamentos")
+Rel(api, agenda, "Calcula horários e cria agendamentos")
+Rel(painel, anexos, "Envia e baixa anexos")
+Rel(agenda, eventos, "Dispara evento de status")
+Rel(agenda, cripto, "Usa casts e hash")
+Rel(agenda, postgres, "Lê e grava", "SQL/TCP 5432")
+Rel(tenancy, postgres, "Filtra por tenant_id", "SQL/TCP 5432")
+Rel(painel, redis, "Sessão", "Redis protocol")
+Rel(lembretes, redis, "Fila e deduplicação", "Redis protocol")
+Rel(lembretes, canais, "Envia lembrete")
+Rel(lembretes, agenda, "Consulta agendamentos")
+Rel(canais, whatsapp, "Envia template", "HTTPS/JSON")
+Rel(canais, twilio, "Envia SMS", "HTTPS/REST")
+Rel(anexos, s3, "Grava e assina URL", "S3 API/HTTPS")
+Rel(painel, sentry, "Reporta exceções", "HTTPS")
+
+note right of tenancy
+  Isolamento
+  • Schema único com coluna tenant_id
+  • Escopo global filtra os models
+  • API resolve o tenant pelo token
+end note
+
+note right of lembretes
+  Execução
+  • Comando roda no scheduler a cada 10 min
+  • Job roda no worker, fila notificacoes
+  • Mesmo código da imagem app
+end note
+
+note right of canais
+  Fallback
+  • WhatsApp primeiro, se houver opt-in
+  • SMS em falha ou sem opt-in
+  • Driver log em desenvolvimento
+end note
+
+SHOW_LEGEND()
+@enduml
