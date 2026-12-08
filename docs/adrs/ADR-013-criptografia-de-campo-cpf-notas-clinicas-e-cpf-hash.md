@@ -18,7 +18,7 @@ Rafael aceitou por escrito em 2022-05-04. A ata de 2022-05-20 repete as condiç�
 
 Opção escolhida: criptografia de campo feita pela aplicação para o CPF do paciente e para as notas clínicas do agendamento, mais um hash HMAC-SHA256 do CPF (apenas dígitos), indexado e calculado com chave própria, separada da chave de criptografia, usado para buscar paciente por CPF por igualdade. Os dados existentes foram convertidos por um comando idempotente, que pula o que já está cifrado. A decisão é pré-condição da unificação dos dados em um único schema.
 
-**Needs Input:** por que o cast `encrypted` do Laravel e o HMAC-SHA256 em vez de outras soluções? A ata só nomeia as escolhas, sem o motivo.
+O e-mail da DPO define os requisitos do hash (chave secreta, mesmo resultado para o mesmo CPF, sem permitir voltar ao número), e o HMAC atende a eles; a ata nomeia as escolhas. **Needs Input:** por que o cast `encrypted` do Laravel e o SHA-256, e não outras implementações? As fontes não dizem.
 
 ## Consequências
 
@@ -26,13 +26,13 @@ Opção escolhida: criptografia de campo feita pela aplicação para o CPF do pa
 
 - Compensa a perda do isolamento físico entre clínicas: o conteúdo dos dois campos no banco é ilegível sem a chave.
 - A busca por CPF continua possível sem decifrar a base, pelo hash.
-- A chave do hash é uma configuração própria, separada da chave da aplicação, como a DPO pediu.
+- A chave do hash é uma configuração própria (`CPF_HASH_KEY`, em `config/app.php`), separada da chave da aplicação. A DPO pediu que ela ficasse separada do banco; onde ela fica em produção as fontes não mostram (ver o Needs Input de gestão das chaves).
 
 ### Negativas
 
 - CPF e notas clínicas não são pesquisáveis no banco; a busca por CPF só funciona por igualdade exata.
-- A chave da aplicação passa a ser crítica para ler os dados.
-- Quem escreve consultas, relatórios ou migrations sobre esses campos precisa saber que o valor está cifrado e que a busca usa o hash.
+- Pelo código, CPF e notas clínicas são cifrados com o cast `encrypted` (`app/Models/Paciente.php` e `app/Models/Agendamento.php`), que usa a chave da aplicação: sem ela os campos não podem ser lidos.
+- No banco, esses campos aparecem cifrados, e a busca por CPF compara a coluna `cpf_hash`, não o CPF.
 - **Needs Input:** gestão das chaves em produção, rotação e backup, e confirmação de que a conversão dos dados existentes rodou em todos os schemas, do RIPD atualizado e da restrição de acesso direto ao banco; nenhuma fonte confirma.
 
 ## Divergências entre Fontes

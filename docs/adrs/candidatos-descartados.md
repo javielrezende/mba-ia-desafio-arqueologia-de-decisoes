@@ -41,7 +41,7 @@ Candidatas avaliadas e descartadas pela regra dos 3 Es (Estrutural, Evidente, Es
 - **3 Es que falhou**: Estrutural. Atualização de versão da mesma tecnologia (Red Flag 5, manutenção): a escolha do banco está na ADR-004 e a do Redis na ADR-006; trocar a versão não muda como o sistema é construído.
 
 ### N06: Sentry para monitoramento de erros
-- **Evidência**: `2bc64ae` (2019-09-10, "sentry": `sentry-laravel`, `config/sentry.php`, `Handler.php`), `4e03756` (2024-09-24, `sentry-laravel` 4). Citado como detector do incidente em `docs/postmortems/2022-04-12-deploy-travado.md` ("O que funcionou") e no Slack #arquitetura 2022-04-12 10:18.
+- **Evidência**: `2bc64ae` (2019-09-10, "sentry": `sentry-laravel`, `config/sentry.php`, `app/Exceptions/Handler.php`), `4e03756` (2024-09-24, `sentry-laravel` 4). Citado como detector do incidente em `docs/postmortems/2022-04-12-deploy-travado.md` ("O que funcionou") e no Slack #arquitetura 2022-04-12 10:18.
 - **3 Es que falhou**: Estrutural, e score abaixo de 75 (dimensões estimadas: escopo 10, custo de mudança 5, conhecimento 5 = 25). É um SDK configurado por uma variável de ambiente (`SENTRY_LARAVEL_DSN`), em 3 arquivos, e pode ser trocado em dias. Não é Step 0 (serviço SaaS externo, não infraestrutura própria). Os rastros mostram o uso, não o porquê da escolha nem alternativas. **Needs Input:** por que o Sentry foi escolhido em 2019 e o que se comparou. Se o time quiser registrá-lo como ADR, esse motivo é o que falta. A ação de alerta do postmortem ("Alerta no Sentry quando um mesmo erro passar de 500 eventos em 5 minutos") é configuração operacional, não decisão.
 
 ## Módulo TENANT
@@ -109,7 +109,7 @@ Candidatas avaliadas e descartadas pela regra dos 3 Es (Estrutural, Evidente, Es
 - **Evidência**: Slack #arquitetura 2021-08-10 11:08 e 2021-08-12 10:15 ("bucket e role prontos em produção"). Nenhum arquivo no repositório (sem infra-as-code).
 - **3 Es que falhou**: Estrutural. Não existe no código; é parte da decisão de S3 com arquivo nunca público (Red Flag 5) e está nos Rastros dela. **Needs Input:** nome do bucket e política reais de produção, não registrados.
 
-### N32: Anexos no disco local do servidor (`storage/app/anexos`), download pelo Laravel (D15)
+### N32: Anexos no disco local do servidor (pasta storage/app/anexos), download pelo Laravel (D15)
 - **Evidência**: `33e9bfb` (2019-06-07, "upload de anexos no agendamento": disco `anexos` com driver `local` em `config/filesystems.php`, `app/Http/Controllers/AnexoController.php`); `docs/ARQUITETURA.md` (`fd9a487`, 2019-06-14), seção Anexos, que descreve o código depois de pronto. Substituído por `1eec607` (2021-08-11); disco removido em `d7a7363` (2022-08-09). Nenhuma discussão em `contexto/` antes de 2021-08-10.
 - **3 Es que falhou**: Evidente. Mesmo critério de N28 (sessão em arquivo): é o armazenamento padrão do Laravel, sem escolha, alternativa nem motivo registrados. Chegou a ter potential ADR próprio na Fase 2 (score 95, `consider`) e foi descartado no checkpoint com o usuário (2026-12-07). O problema que ele causou e a troca estão registrados como estado anterior em [ADR-011](ADR-011-anexos-no-s3-com-url-pre-assinada.md). **Needs Input:** se algum outro armazenamento foi considerado em 2019.
 
@@ -119,7 +119,7 @@ Candidatas avaliadas e descartadas pela regra dos 3 Es (Estrutural, Evidente, Es
 - **Evidência**: `c5c258b` (2019-04-01, `config/session.php` padrão e `storage/framework/sessions/.gitignore`); `docs/ARQUITETURA.md` (`fd9a487`, 2019-06-14), seção Autenticação ("A sessão é a padrão do Laravel, em arquivo"). Substituída por `4e96d46` (2021-08-17). Nenhuma discussão em `contexto/`.
 - **3 Es que falhou**: Evidente. É o padrão do framework: não há escolha, alternativas nem motivo registrados, e ninguém precisa do "porquê" de um valor que ninguém decidiu. Foi estável (28 meses) e só virou problema com a segunda instância. Entra como estado anterior em [ADR-012](ADR-012-sessao-e-cache-no-redis-para-multiplas-instancias.md).
 
-### N29: Telas, layout e CSS do painel (`layouts/painel.blade.php`, `public/css/painel.css`)
+### N29: Telas, layout e CSS do painel (`resources/views/layouts/painel.blade.php`, `public/css/painel.css`)
 - **Evidência**: `5a498bb` (2019-04-04, layout base), `d35a471` (2019-06-28), `6bf72e2` (2020-11-04), `034da54` (2025-08-12, "ajustes de layout no painel"). Nenhum rastro em `contexto/`.
 - **3 Es que falhou**: Estrutural. É apresentação/UI sem efeito sobre como o sistema é construído (Red Flag 4); a decisão estrutural (Blade sem front separado) está em [ADR-003](ADR-003-monolito-laravel-blade-sem-frontend-separado.md).
 

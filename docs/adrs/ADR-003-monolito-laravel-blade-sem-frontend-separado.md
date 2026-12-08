@@ -8,14 +8,14 @@ O Horalis precisava de uma primeira versão (MVP) em um prazo de três meses, co
 
 O projeto nasceu em 2019-04-01 com o skeleton do Laravel 5.8. No mesmo dia, o skeleton de front-end (Vue, webpack, sass) foi removido, e o layout Blade do painel entrou em 2019-04-04. A ata do kickoff técnico (2019-04-02) registra a decisão: um monólito em PHP com Laravel, telas em Blade, sem front-end separado.
 
-A decisão atravessou sete anos e quatro upgrades de versão do framework (Laravel 6, 8, 9 e 10), tratados como manutenção da mesma decisão. Quando o app do paciente surgiu (2021), a API foi colocada dentro do mesmo monólito, sem reabrir a decisão.
+A decisão atravessou sete anos e quatro upgrades de versão do framework (Laravel 6, 8, 9 e 10), tratados como manutenção da mesma decisão. Quando o app do paciente surgiu (2021), a API foi colocada dentro do mesmo monólito ("tudo blade. a api mora no mesmo monolito, em routes/api.php", Slack 2021-02-17).
 
 ## Opções Consideradas
 
 1. Monólito Laravel com telas em Blade renderizadas no servidor (escolhida).
 2. Back-end Node com SPA em React (descartada na ata de 2019-04-02).
 
-**Needs Input:** a ata não registra outras alternativas, como outros frameworks PHP ou Laravel com Livewire/Inertia; foram consideradas?
+**Needs Input:** a ata não registra outras alternativas, como outros frameworks PHP ou outras formas de front-end; foram consideradas?
 
 ## Decisão
 
@@ -36,7 +36,7 @@ Opção escolhida: monólito em PHP com Laravel, com as telas renderizadas no se
 
 ## Divergências entre Fontes
 
-- `docs/ARQUITETURA.md` (2019) diz "Laravel (5.8)" e que os pacientes só recebem lembretes por e-mail. No HEAD, o framework é Laravel 10 e existe API para o app do paciente (desde 2021-03, `c1f87bc`). Foi adotado o código no HEAD (`composer.json`) para o estado atual, e o documento de 2019 para o motivo original.
+- `docs/ARQUITETURA.md` (2019) diz "Laravel (5.8)" e que os pacientes só recebem lembretes por e-mail. No HEAD, o framework é Laravel 10 e existe API para o app do paciente (desde 2021-03: `4381c6b` instala o Sanctum e `e75f608` cria o login por token). Foi adotado o código no HEAD (`composer.json`) para o estado atual, e a ata de 2019-04-02 para o motivo original.
 - `docs/ARQUITETURA.md`, "Próximos passos", fala em app em React Native com API GraphQL e em microsserviço de agenda. Nenhum dos dois existe no código: a API é REST e a agenda segue no monólito. Foi adotado o código, confirmado pelo Slack de 2021-02-17.
 - Os commits `c5c258b` e `92b00f0` (2019-04-01) são anteriores à ata que decide o monólito (2019-04-02). Foi adotada a data da ata, porque é o rastro em que a decisão foi tomada.
 

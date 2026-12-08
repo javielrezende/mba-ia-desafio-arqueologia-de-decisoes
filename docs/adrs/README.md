@@ -46,6 +46,7 @@ graph LR
     A010 -->|supersedes| A001
     A006 -->|supersedes| A002
     A014 -->|supersedes| A005
+    A005 -->|depends on| A004
     A016 -->|amends| A007
     A007 -->|depends on| A006
     A008 ---|relates to| A009
@@ -101,5 +102,5 @@ Pela regra dos 3 Es, uma decisão só vira ADR se for **Estrutural** (muda a for
 ## Material de apoio nesta pasta
 
 - [mapping.md](mapping.md): mapeamento do codebase e linha do tempo de decisões candidatas (fase 1 da investigação).
-- [potential-adrs-index.md](potential-adrs-index.md) e `potential-adrs/done/`: rascunhos de cada decisão (fase 2), dos quais saíram as ADRs.
+- [potential-adrs-index.md](potential-adrs-index.md) e [potential-adrs/done/](potential-adrs/done/): rascunhos de cada decisão (fase 2), dos quais saíram as ADRs.
 - [candidatos-descartados.md](candidatos-descartados.md): avaliação completa dos candidatos que não viraram ADR.

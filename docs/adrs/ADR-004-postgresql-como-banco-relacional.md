@@ -1,6 +1,7 @@
 # ADR-004: PostgreSQL como banco relacional
 **Status:** Accepted
 **Data:** 2019-04-02
+**relates to:** [ADR-015: Busca de pacientes com Laravel Scout e Meilisearch (prova de conceito rejeitada)](ADR-015-busca-de-pacientes-com-scout-e-meilisearch.md)
 
 ## Contexto e Problema
 
@@ -8,7 +9,7 @@ O Horalis usa PostgreSQL desde o primeiro commit: o compose inicial já traz o s
 
 Em produção, o banco ficou primeiro na mesma VPS da aplicação e, depois da migração para a AWS, passou a ser um Postgres gerenciado (RDS), em uma única instância, segundo o postmortem de 2022-04-12. A versão do serviço no compose de desenvolvimento subiu de 11 para 13, 15 e 16; o banco em si nunca mudou.
 
-O Postgres sustenta outras decisões: o isolamento por schema por clínica (2019), depois substituído pelo schema único com identificador de clínica (2022), e a recusa da fila em banco de dados em 2020, por causa da carga sobre este banco.
+O Postgres sustenta outras decisões: o isolamento por schema por clínica (2019), depois substituído pelo schema único com identificador de clínica (2022), Em 2020, o driver de fila em banco foi recusado porque o polling e o lock na tabela `jobs` "pesaria no Postgres, que já fica apertado na VPS de tarde", e pela dúvida de "em qual schema essa tabela ficaria" (Slack 2020-02-12; ver ADR-006).
 
 **Needs Input:** que problema a escolha de um banco relacional resolvia em 2019? A ata só registra a escolha.
 
@@ -31,14 +32,13 @@ Adotar o PostgreSQL como banco relacional do sistema. A decisão foi registrada 
 
 ### Negativas
 
-- A fila de lembretes não pôde usar o próprio banco como driver, porque pesaria no Postgres, que já ficava apertado na VPS (Slack, 2020-02-12).
-- **Needs Input:** quais outras desvantagens ou custos a equipe reconhece nesta escolha? As fontes não as registram; o incidente de 2022-04-12 foi atribuído ao modelo de tenancy, não ao banco.
+- **Needs Input:** quais desvantagens ou custos a equipe reconhece nesta escolha? As fontes não as registram; o incidente de 2022-04-12 foi atribuído ao modelo de tenancy, não ao banco.
 
 ## Divergências entre Fontes
 
-- **Data da decisão:** o commit `c5c258b` (2019-04-01) já traz o Postgres, um dia antes da ata (2019-04-02). Foi adotada a ata, por ser o registro da decisão; o commit é a primeira materialização dela.
+- **Data da decisão:** o commit `c5c258b` (2019-04-01) já traz o Postgres, um dia antes da ata (2019-04-02). A própria ata explica a ordem ("o Rafael já deixou configurado"), então não há conflito de conteúdo. Foi adotada a ata como data, por ser o registro da decisão; o commit é a primeira materialização dela.
 - **Versão e ambiente:** o compose de desenvolvimento usa `postgres:16.15-alpine`, enquanto o postmortem e o Slack falam em RDS sem informar versão, e o repositório não tem infraestrutura como código. Foi adotado o compose para a versão de desenvolvimento; a versão em produção não consta nas fontes.
-- **Backup (fora do escopo da decisão):** `docs/ARQUITETURA.md` diz que o backup diário é feito pelo provedor, e a ata de 2019-04-02 diz que o Rafael cuidava dos backups. Não há evidência para decidir entre as duas versões e isso não altera a escolha do banco.
+- **Backup (fora do escopo da decisão):** `docs/ARQUITETURA.md` diz que o backup diário é feito pelo provedor, e a ata de 2019-04-02 diz que o Rafael cuidava dos backups. A fonte adotada e o porquê estão na [ADR-001](ADR-001-hospedagem-em-vps-unica-com-deploy-sh.md), que trata da hospedagem; isso não altera a escolha do banco.
 
 ## Evidências
 
