@@ -1,7 +1,7 @@
 # ADR-007: Interface de canal plugável para lembretes e SMS via Twilio no lugar do e-mail
 **Status:** Accepted
 **Data:** 2020-03-10
-**amended by:** [ADR-016: WhatsApp (Cloud API da Meta, direto) como canal principal de lembrete, com fallback para SMS e opt-in](ADR-016-whatsapp-cloud-api-como-canal-principal-com-fallback-sms.md)
+**amended by:** [ADR-015: WhatsApp (Cloud API da Meta, direto) como canal principal de lembrete, com fallback para SMS e opt-in](ADR-015-whatsapp-cloud-api-como-canal-principal-com-fallback-sms.md)
 **depends on:** [ADR-006: Fila Redis com worker dedicado e um job por lembrete](ADR-006-fila-redis-com-worker-dedicado-para-lembretes.md)
 
 ## Contexto e Problema

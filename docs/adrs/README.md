@@ -1,6 +1,6 @@
 # Decisões arquiteturais da Horalis
 
-Estas são as decisões arquiteturais da Horalis reconstruídas a partir do código, do histórico do git e dos rastros exportados em `contexto/` (atas, e-mail da DPO, Slack), em `docs/ARQUITETURA.md` e em `docs/postmortems/`. São 16 ADRs, de 2019-04-02 a 2023-09-12: 12 vigentes (Accepted), 3 substituídas por decisões posteriores (Superseded) e 1 prova de conceito rejeitada (Rejected). Cada ADR cita os commits e arquivos em que se apoia; onde as fontes não dizem o porquê ou as alternativas, a ADR traz **Needs Input** em vez de uma resposta, e onde as fontes discordam sobre o motivo, a ADR registra a divergência e a fonte adotada.
+Estas são as decisões arquiteturais da Horalis reconstruídas a partir do código, do histórico do git e dos rastros exportados em `contexto/` (atas, e-mail da DPO, Slack), em `docs/ARQUITETURA.md` e em `docs/postmortems/`. São 15 ADRs, de 2019-04-02 a 2023-09-12: 12 vigentes (Accepted) e 3 substituídas por decisões posteriores (Superseded). Cada ADR cita os commits e arquivos em que se apoia; onde as fontes não dizem o porquê ou as alternativas, a ADR traz **Needs Input** em vez de uma resposta, e onde as fontes discordam sobre o motivo, a ADR registra a divergência e a fonte adotada.
 
 ## Linha do tempo
 
@@ -20,8 +20,7 @@ Estas são as decisões arquiteturais da Horalis reconstruídas a partir do cód
 | ADR-012 | Sessão e cache no Redis para a aplicação rodar em mais de uma instância | Accepted | 2021-08-10 | [ADR-012-sessao-e-cache-no-redis-para-multiplas-instancias.md](ADR-012-sessao-e-cache-no-redis-para-multiplas-instancias.md) |
 | ADR-013 | Criptografia de campo para CPF e notas clínicas, com hash para busca por CPF | Accepted | 2022-05-04 | [ADR-013-criptografia-de-campo-cpf-notas-clinicas-e-cpf-hash.md](ADR-013-criptografia-de-campo-cpf-notas-clinicas-e-cpf-hash.md) |
 | ADR-014 | Schema único com coluna de tenant e escopo global na aplicação | Accepted | 2022-05-20 | [ADR-014-schema-unico-com-tenant-id-e-escopo-global.md](ADR-014-schema-unico-com-tenant-id-e-escopo-global.md) |
-| ADR-015 | Busca de pacientes com Laravel Scout e Meilisearch (prova de conceito rejeitada) | Rejected | 2023-05-09 | [ADR-015-busca-de-pacientes-com-scout-e-meilisearch.md](ADR-015-busca-de-pacientes-com-scout-e-meilisearch.md) |
-| ADR-016 | WhatsApp (Cloud API da Meta, direto) como canal principal de lembrete, com fallback para SMS e opt-in | Accepted | 2023-09-12 | [ADR-016-whatsapp-cloud-api-como-canal-principal-com-fallback-sms.md](ADR-016-whatsapp-cloud-api-como-canal-principal-com-fallback-sms.md) |
+| ADR-015 | WhatsApp (Cloud API da Meta, direto) como canal principal de lembrete, com fallback para SMS e opt-in | Accepted | 2023-09-12 | [ADR-015-whatsapp-cloud-api-como-canal-principal-com-fallback-sms.md](ADR-015-whatsapp-cloud-api-como-canal-principal-com-fallback-sms.md) |
 
 ## Relações
 
@@ -41,13 +40,12 @@ graph LR
     A012["ADR-012: Sessão e cache no Redis para a aplicação rodar em mais de uma instância"]
     A013["ADR-013: Criptografia de campo para CPF e notas clínicas, com hash para busca por CPF"]
     A014["ADR-014: Schema único com coluna de tenant e escopo global na aplicação"]
-    A015["ADR-015: Busca de pacientes com Laravel Scout e Meilisearch (prova de conceito rejeitada)"]
-    A016["ADR-016: WhatsApp (Cloud API da Meta, direto) como canal principal de lembrete, com fallback para SMS e opt-in"]
+    A015["ADR-015: WhatsApp (Cloud API da Meta, direto) como canal principal de lembrete, com fallback para SMS e opt-in"]
     A010 -->|supersedes| A001
     A006 -->|supersedes| A002
     A014 -->|supersedes| A005
     A005 -->|depends on| A004
-    A016 -->|amends| A007
+    A015 -->|amends| A007
     A007 -->|depends on| A006
     A008 ---|relates to| A009
     A008 ---|relates to| A014
@@ -57,8 +55,7 @@ graph LR
     A012 -->|depends on| A006
     A012 -->|depends on| A010
     A014 -->|depends on| A013
-    A015 ---|relates to| A004
-    A016 -->|depends on| A006
+    A015 -->|depends on| A006
 ```
 
 Legenda: `supersedes` = a decisão de origem substituiu a de destino; `amends` = emendou; `depends on` = depende; `relates to` = relacionada (sem direção).
@@ -82,6 +79,7 @@ Pela regra dos 3 Es, uma decisão só vira ADR se for **Estrutural** (muda a for
 | Correção do fuso dos lembretes ("agora" no fuso da clínica) | `81c9949`; Slack #geral 2022-11-08 | Não é Estrutural nem Estável como decisão: correção de bug em 2 arquivos (o bug nasceu em `827b1b7`) |
 | Timeout, tentativas e backoff do job de lembrete | `83763e2`; Slack #arquitetura 2024-03-12 | Não é Estrutural: parâmetros da estratégia de resiliência da fila, registrados como evolução na ADR-006 |
 | Alternativas de tenancy (migração paralela, banco por clínica, Row Level Security) | `contexto/atas/2022-05-20-reuniao-tenancy.md` | Não é Estrutural: nunca foram implementadas; estão como opções consideradas na ADR-014 |
+| Busca de pacientes com Laravel Scout e Meilisearch (teste de duas semanas, revertido) | `a08461f`, `0494bd3`, `8629f57`; revertidos em `a9de541`, `307e564`, `c99efbb`; Slack #geral 2023-05-09 e 2023-06-06 | Não é Estável: aprovado como teste ("é teste. duas semanas e a gente decide") e revertido em 2023-06-06, 21 dias depois do primeiro commit. Também não é Estrutural no sistema atual: nada de Scout ou Meilisearch chegou ao HEAD, e a busca segue no PostgreSQL (ADR-004) |
 | Identificação do tenant na API pelo cabeçalho `X-Clinica` | `827b1b7`, `9356b12`; Slack #arquitetura 2021-02-18 | Não é Estável: na forma pós-unificação durou 14 dias; registrada como divergência na ADR-014 |
 | Comandos de migração de uso único (`UnificarSchemas`, `anexos:migrar-para-s3`) | `f60eb60`, `220dd2e`, `d7a7363` | Não é Estável: escritos para rodar uma vez e removidos; são execução das ADR-014 e ADR-011 |
 | Evolução do `tenants:migrate` (progresso, seguir após falha, tempo por schema) | `6d40f5d`, `827eee1`, `d2bbdab` | Não é Estrutural: ajustes de um comando da ADR-005 |

@@ -1,7 +1,6 @@
 # ADR-004: PostgreSQL como banco relacional
 **Status:** Accepted
 **Data:** 2019-04-02
-**relates to:** [ADR-015: Busca de pacientes com Laravel Scout e Meilisearch (prova de conceito rejeitada)](ADR-015-busca-de-pacientes-com-scout-e-meilisearch.md)
 
 ## Contexto e Problema
 
