@@ -1,4 +1,4 @@
-# ADR-016: WhatsApp (Cloud API da Meta, direto) como canal principal de lembrete, com fallback para SMS e opt-in
+# ADR-015: WhatsApp (Cloud API da Meta, direto) como canal principal de lembrete, com fallback para SMS e opt-in
 **Status:** Accepted
 **Data:** 2023-09-12
 **amends:** [ADR-007: Interface de canal plugável para lembretes e SMS via Twilio no lugar do e-mail](ADR-007-interface-canal-lembrete-e-sms-twilio.md)

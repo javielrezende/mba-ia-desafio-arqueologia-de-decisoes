@@ -64,7 +64,6 @@ Nenhuma registrada. [NEEDS INPUT: que outros bancos foram considerados em 2019 e
 - relates to: [Monólito Laravel com Blade](./monolito-laravel-blade-sem-frontend-separado.md) (mesma ata, seção "Stack").
 - relates to: Isolamento por schema por clínica e sua substituição por `tenant_id` (módulo TENANT, ainda não analisado). Evidência: ata 2019-04-02 seção 3; `827b1b7` (2022-06-28).
 - relates to: [Migração da VPS para AWS](./migracao-da-vps-para-aws.md) (o banco passou para RDS).
-- relates to: [Busca com Scout e Meilisearch](./busca-de-pacientes-com-scout-e-meilisearch.md): Slack 2023-06-06 10:32 ("a busca de hoje no banco dá conta").
 
 ## Rastros
 - `contexto/atas/2019-04-02-kickoff-tecnico.md`, seção 2: "Banco: Postgres (o Rafael já deixou configurado)".

@@ -50,12 +50,12 @@ Padrões adotados
 - MVC do Laravel, com regras de domínio em classes de serviço por módulo (`app/Agenda`, `app/Anexos`, `app/Lembretes`, `app/Tenancy`, `app/Criptografia`).
 - Multi-tenancy por coluna discriminadora: middleware identifica o tenant, `TenantContext` guarda o tenant da requisição, `TenantScope` filtra e o trait `BelongsToTenant` preenche `tenant_id` na criação ([ADR-014](adrs/ADR-014-schema-unico-com-tenant-id-e-escopo-global.md)).
 - Processamento assíncrono por fila e worker dedicado, alimentado por comando agendado ([ADR-006](adrs/ADR-006-fila-redis-com-worker-dedicado-para-lembretes.md), que substituiu o lembrete síncrono por cron da [ADR-002](adrs/ADR-002-lembrete-sincrono-por-comando-no-cron.md)).
-- Canais de lembrete atrás da interface `CanalLembrete` ([ADR-007](adrs/ADR-007-interface-canal-lembrete-e-sms-twilio.md)), compostos em cadeia de fallback WhatsApp para SMS ([ADR-016](adrs/ADR-016-whatsapp-cloud-api-como-canal-principal-com-fallback-sms.md)), com decorador `LogCanal` quando o driver é `log`.
+- Canais de lembrete atrás da interface `CanalLembrete` ([ADR-007](adrs/ADR-007-interface-canal-lembrete-e-sms-twilio.md)), compostos em cadeia de fallback WhatsApp para SMS ([ADR-015](adrs/ADR-015-whatsapp-cloud-api-como-canal-principal-com-fallback-sms.md)), com decorador `LogCanal` quando o driver é `log`.
 - API REST versionada na URL (`/api/v1`) dentro do monólito ([ADR-009](adrs/ADR-009-api-rest-versionada-na-url-dentro-do-monolito.md)).
 - Evento de domínio síncrono `AgendamentoStatusAlterado` com listeners registrados explicitamente.
 - Criptografia de campo para dados sensíveis e hash com chave para busca exata ([ADR-013](adrs/ADR-013-criptografia-de-campo-cpf-notas-clinicas-e-cpf-hash.md)).
 
-Nota sobre documentação antiga: `docs/ARQUITETURA.md` descreve o desenho de 2019 (VPS única, e-mail como canal de lembrete, mailhog, schema por clínica). Nada disso é o estado atual; as substituições estão nas ADRs citadas acima. A busca de pacientes com Scout e Meilisearch foi testada e revertida ([ADR-015](adrs/ADR-015-busca-de-pacientes-com-scout-e-meilisearch.md), Rejected); a busca atual é `ilike` por nome e hash exato por CPF.
+Nota sobre documentação antiga: `docs/ARQUITETURA.md` descreve o desenho de 2019 (VPS única, e-mail como canal de lembrete, mailhog, schema por clínica). Nada disso é o estado atual; as substituições estão nas ADRs citadas acima. A busca de pacientes atual é `ilike` por nome e hash exato por CPF ([ADR-013](adrs/ADR-013-criptografia-de-campo-cpf-notas-clinicas-e-cpf-hash.md)).
 
 ---
 
@@ -152,7 +152,7 @@ Abordagem geral
 Técnicas aplicadas
 - Balanceamento de carga entre instâncias do `app` (produção, conforme postmortem de 2022).
 - Fila com retentativas e backoff (30, 120, 300 s); timeouts encadeados job 30 s < worker 60 s < `retry_after` 90 s, ajustados depois de jobs duplicados com instabilidade do Twilio (Slack #arquitetura, 2024-03-12).
-- Fallback de canal: WhatsApp e, em falha ou sem opt-in, SMS ([ADR-016](adrs/ADR-016-whatsapp-cloud-api-como-canal-principal-com-fallback-sms.md)).
+- Fallback de canal: WhatsApp e, em falha ou sem opt-in, SMS ([ADR-015](adrs/ADR-015-whatsapp-cloud-api-como-canal-principal-com-fallback-sms.md)).
 - Controle de concorrência na marcação pela API: transação com `lockForUpdate` no profissional.
 - Rate limiting na API (60 por minuto).
 - Índices em `tenant_id`, `(profissional_id, inicio)` de agendamentos, `cpf_hash`, `convenio` e `(tenant_id, data_desejada)` da lista de espera.
@@ -327,8 +327,8 @@ ADRs associados
 - [ADR-012: Sessão e cache no Redis para a aplicação rodar em mais de uma instância](adrs/ADR-012-sessao-e-cache-no-redis-para-multiplas-instancias.md)
 - [ADR-013: Criptografia de campo para CPF e notas clínicas, com hash para busca por CPF](adrs/ADR-013-criptografia-de-campo-cpf-notas-clinicas-e-cpf-hash.md)
 - [ADR-014: Schema único com coluna de tenant e escopo global na aplicação](adrs/ADR-014-schema-unico-com-tenant-id-e-escopo-global.md)
-- [ADR-016: WhatsApp (Cloud API da Meta, direto) como canal principal de lembrete, com fallback para SMS e opt-in](adrs/ADR-016-whatsapp-cloud-api-como-canal-principal-com-fallback-sms.md)
-- Histórico, não vigente: [ADR-001](adrs/ADR-001-hospedagem-em-vps-unica-com-deploy-sh.md), [ADR-002](adrs/ADR-002-lembrete-sincrono-por-comando-no-cron.md) e [ADR-005](adrs/ADR-005-schema-postgres-por-clinica-com-search-path.md) (Superseded); [ADR-015](adrs/ADR-015-busca-de-pacientes-com-scout-e-meilisearch.md) (Rejected). Índice completo em [adrs/README.md](adrs/README.md).
+- [ADR-015: WhatsApp (Cloud API da Meta, direto) como canal principal de lembrete, com fallback para SMS e opt-in](adrs/ADR-015-whatsapp-cloud-api-como-canal-principal-com-fallback-sms.md)
+- Histórico, não vigente: [ADR-001](adrs/ADR-001-hospedagem-em-vps-unica-com-deploy-sh.md), [ADR-002](adrs/ADR-002-lembrete-sincrono-por-comando-no-cron.md) e [ADR-005](adrs/ADR-005-schema-postgres-por-clinica-com-search-path.md) (Superseded). Índice completo em [adrs/README.md](adrs/README.md).
 
 Decisões pendentes
 - Topologia de produção atual: tipo de computação, número de instâncias, uso desta imagem e do entrypoint, pipeline de deploy, terminação TLS e cofre de segredos (não definido no repositório).

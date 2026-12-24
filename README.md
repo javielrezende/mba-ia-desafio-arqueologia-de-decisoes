@@ -12,8 +12,8 @@ O enunciado original do desafio está em
 
 | Ordem | Arquivo | O que é |
 |---|---|---|
-| 1 | [`docs/adrs/README.md`](docs/adrs/README.md) | Porta de entrada das decisões: linha do tempo das 16 ADRs, grafo Mermaid das relações e candidatos descartados pela regra dos 3 Es |
-| 2 | [`docs/adrs/ADR-001` a `ADR-016`](docs/adrs/) | As ADRs, em ordem cronológica. Sugestão: ler na ordem da linha do tempo, seguindo os pares `supersedes`/`superseded by` |
+| 1 | [`docs/adrs/README.md`](docs/adrs/README.md) | Porta de entrada das decisões: linha do tempo das 15 ADRs, grafo Mermaid das relações e candidatos descartados pela regra dos 3 Es |
+| 2 | [`docs/adrs/ADR-001` a `ADR-015`](docs/adrs/) | As ADRs, em ordem cronológica. Sugestão: ler na ordem da linha do tempo, seguindo os pares `supersedes`/`superseded by` |
 | 3 | [`docs/HLD.md`](docs/HLD.md) | A Horalis no HEAD: 10 seções, cada escolha linkada à ADR vigente, riscos R1 a R14 |
 | 4 | [`docs/c4/horalis-c1.puml`](docs/c4/horalis-c1.puml), [`c2`](docs/c4/horalis-c2.puml), [`c3`](docs/c4/horalis-c3.puml) | C4 níveis 1 (contexto), 2 (containers) e 3 (componentes do container `app`), só com o que existe hoje |
 | 5 | [`docs/c4/rastreabilidade.md`](docs/c4/rastreabilidade.md) | De onde saiu cada elemento dos diagramas (arquivo do código, ADR) |
@@ -74,6 +74,13 @@ nova a partir da `main` e entrou por PR, com merge manual.
    conferido à mão na fonte antes de aplicar. Scripts determinísticos: 113 hashes, 92 caminhos,
    numeração, ordem de data, recíprocas, Mermaid = metadados, links do HLD, critérios de
    restrição. → **PR 3** (este README + correções da auditoria).
+10. **Ajuste pedido na devolutiva.** A antiga ADR-015 (busca de pacientes com Scout e
+    Meilisearch, Rejected) registrava um teste de duas semanas revertido em 2023-06-06, que
+    nunca chegou ao estado atual do sistema. Experimento descartado não é matéria de ADR. A ADR
+    foi removida, a do WhatsApp passou de ADR-016 para ADR-015 (links do índice, do HLD e da
+    ADR-007 ajustados) e o Meilisearch ficou só na lista de candidatos descartados, com os
+    commits e a justificativa pelos 3 Es (falha em Estável). Índice regenerado pelo
+    `adr_tools.py` e `check` sem erros. → **PR 4**.
 
 ## Prompts escritos ou adaptados
 
@@ -161,10 +168,10 @@ inventado (nenhum apareceu), e sim **porquê ou consequência plausível escrito
 
 | # | O que a IA afirmou | Evidência que denunciou | Correção |
 |---|---|---|---|
-| 1 | ADR-016: "quase não mexemos no job" foi dito por Rafael | `contexto/slack/geral.md`, 2023-09-12 10:05: o autor é Marcos Teixeira | Atribuição corrigida na ADR-016 e na ADR-007 |
-| 2 | ADR-016/007: paciente sem opt-in e sem telefone fica sem lembrete por causa da remoção do e-mail em `5b4aca3`; Needs Input sobre "o intervalo de três meses" | Desde `16d93d2` a fábrica de canais só reconhece `whatsapp` e `sms`; `5b4aca3` só apagou uma classe sem uso | Causa movida para `16d93d2`; Needs Input inventado removido |
+| 1 | ADR-015: "quase não mexemos no job" foi dito por Rafael | `contexto/slack/geral.md`, 2023-09-12 10:05: o autor é Marcos Teixeira | Atribuição corrigida na ADR-015 e na ADR-007 |
+| 2 | ADR-015/007: paciente sem opt-in e sem telefone fica sem lembrete por causa da remoção do e-mail em `5b4aca3`; Needs Input sobre "o intervalo de três meses" | Desde `16d93d2` a fábrica de canais só reconhece `whatsapp` e `sms`; `5b4aca3` só apagou uma classe sem uso | Causa movida para `16d93d2`; Needs Input inventado removido |
 | 3 | ADR-012: "sessão, cache e fila compartilham a mesma conexão Redis" | `config/database.php` define a conexão `cache` com `REDIS_CACHE_DB` (padrão 1) | "Mesmo servidor, conexões e bancos lógicos diferentes" |
-| 4 | ADR-016 e ADR-002 justificavam fatos e datas com "o potential ADR" (rascunho da própria IA); os 22% de faltas apareciam como dado geral de 2020 | Os 22% são de uma clínica: `contexto/slack/arquitetura.md`, 2020-03-10 10:03 (Odonto Vila Mariana) | Fontes primárias citadas; nenhuma ADR menciona mais os rascunhos |
+| 4 | ADR-015 e ADR-002 justificavam fatos e datas com "o potential ADR" (rascunho da própria IA); os 22% de faltas apareciam como dado geral de 2020 | Os 22% são de uma clínica: `contexto/slack/arquitetura.md`, 2020-03-10 10:03 (Odonto Vila Mariana) | Fontes primárias citadas; nenhuma ADR menciona mais os rascunhos |
 | 5 | ADR-008: "nenhum commit usa `tymon`" | `git log main -S tymon` → `c6caa5f` (o export do Slack) | "Nenhum commit de código usa tymon: o nome só aparece no Slack exportado" |
 | 6 | ADR-006: o comando de lembrete "passou de cerca de 20 s para 3 s" | 20 s era a duração de 2019, com 3 clínicas; o problema real foram 14 minutos (Slack `#arquitetura`, 2020-02-11) | "De 14 minutos para 3 segundos" |
 | 7 | C3: o componente de eventos de status "avisa a lista de espera" | `app/Listeners/AvisarListaEspera.php` só grava `avisado_em` e um log, sem enviar mensagem | "Marca a lista de espera como avisada (sem enviar mensagem)"; virou o risco R8 do HLD |
@@ -180,6 +187,6 @@ item das divergências da ADR-014. Os dois foram pegos pelo `check` e pelo diff 
 ```bash
 git merge-base --is-ancestor 683762f main; echo $?    # 0
 git diff --stat 683762f main -- . ':!docs/adrs' ':!docs/HLD.md' ':!docs/c4' ':!README.md'   # vazio
-ls docs/adrs/ADR-*.md | wc -l                         # 16
+ls docs/adrs/ADR-*.md | wc -l                         # 15
 java -jar plantuml.jar -checkonly "docs/c4/*.puml"; echo $?   # 0 (rodado em contêiner)
 ```

@@ -176,7 +176,7 @@ Legenda de situação no HEAD: **Vigente**, **Substituída** (outra decisão ocu
 | D16 | Anexos no S3 com URL pré-assinada de curta duração (`temporaryUrl`), arquivo nunca público | `contexto/slack/arquitetura.md` 2021-08-10 11:05 | `72295a3` (2021-08-10, disco s3 e serviço local no compose, hoje `adobe/s3mock`), `1eec607` (2021-08-11, `ArmazenamentoAnexos`), `220dd2e` (2021-08-12, comando de migração dos anexos), `6ac7756` (2021-08-24), `e1f518b` (2021-09-14), `d7a7363` (2022-08-09, remove comando), `23ac85a` (2025-07-08, troca de minio por `adobe/s3mock` e bucket criado na subida) | **Vigente**. Substitui D15 |
 | D17 | Sessão do painel em arquivo (`storage/framework/sessions`), padrão do Laravel | `c5c258b` (2019-04-01, `config/session.php` padrão); `docs/ARQUITETURA.md` (`fd9a487`, 2019-06-14), seção Autenticação. Não houve discussão registrada, é o padrão do framework | `c5c258b` (2019-04-01) | **Substituída** por D18 em `4e96d46` (2021-08-17) |
 | D18 | Sessão (e cache) no Redis, para permitir mais de uma instância da aplicação | `contexto/slack/arquitetura.md` 2021-08-10 11:06 ("sessão vai pro Redis, que a gente já tem no ElastiCache") | `4e96d46` (2021-08-17, `SESSION_DRIVER=redis` e `CACHE_DRIVER=redis`) | **Vigente**. Substitui D17; depende de D04 e D09 (Redis já existente) |
-| D19 | Busca de pacientes com Laravel Scout + Meilisearch (prova de conceito de 2 semanas) | `contexto/slack/geral.md` 2023-05-09 11:10 ("é teste. duas semanas e a gente decide") | `a08461f` (2023-05-16, busca com Scout), `0494bd3` (2023-05-16, meilisearch no compose), `8629f57` (2023-05-18, indexa pacientes) | **Revertida** em 2023-06-06 pelos três reverts `a9de541`, `307e564` e `c99efbb`; Slack 2023-06-06 10:30 ("não compensou") |
+| D19 | Busca de pacientes com Laravel Scout + Meilisearch (prova de conceito de 2 semanas) | `contexto/slack/geral.md` 2023-05-09 11:10 ("é teste. duas semanas e a gente decide") | `a08461f` (2023-05-16, busca com Scout), `0494bd3` (2023-05-16, meilisearch no compose), `8629f57` (2023-05-18, indexa pacientes) | **Revertida** em 2023-06-06 pelos três reverts `a9de541`, `307e564` e `c99efbb`; Slack 2023-06-06 10:30 ("não compensou"). Na revisão de 2026-12-24 foi descartada como ADR por falhar em Estável (N35 em `candidatos-descartados.md`) |
 
 ### Candidatas fracas ou que não parecem matéria de ADR
 
@@ -213,7 +213,7 @@ Legenda de situação no HEAD: **Vigente**, **Substituída** (outra decisão ocu
 
 - D15 (disco local) entra como contexto e "estado anterior" de D16 (S3), pois o ADR de D16 já registra o gatilho e o que foi substituído. O mesmo vale para D17 em D18.
 - D10 (e-mail) entra como estado anterior de D11 (interface de canal e SMS), onde a troca de canal foi decidida (Slack 2020-03-10).
-- Sobram 16: D01, D02, D03, D04, D05, D06, D07, D08, D09, D11, D12, D13, D14, D16, D18, D19.
+- Sobram 16: D01, D02, D03, D04, D05, D06, D07, D08, D09, D11, D12, D13, D14, D16, D18, D19. Revisão de 2026-12-24: D19 (teste revertido) foi descartada por falhar em Estável, e ficaram 15 ADRs.
 - D02 (PostgreSQL) é Step 0 (infraestrutura) e vai para `CROSS`. D15, D17 e D10 permanecem citadas como "substituída/anterior" nas ADRs que as substituem. Se o conjunto passar do limite, D02 e D04 são as primeiras a considerar para fusão com D01/D03, mas são decisões distintas.
 
 ### Relações entre candidatas (para `## ADRs Potenciais Relacionados`)

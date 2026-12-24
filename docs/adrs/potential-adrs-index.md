@@ -3,7 +3,7 @@
 ## Progresso da Análise
 
 ### Módulos Analisados
-- **CROSS**: Decisões Transversais - 2026-12-06 - 8 de alta prioridade (5 anteriores + 2 de API + 1 de ANEXOS), 0 de média prioridade
+- **CROSS**: Decisões Transversais - 2026-12-06 - 7 de alta prioridade (4 anteriores + 2 de API + 1 de ANEXOS), 0 de média prioridade (busca com Scout e Meilisearch descartada na revisão de 2026-12-24, N35)
 - **TENANT**: Multi-tenancy e Proteção de Dados - 2026-12-06 - 3 de alta prioridade, 0 de média prioridade
 - **LEMBRETES**: Lembretes de Consulta - 2026-12-06 - 3 de alta prioridade, 1 de média prioridade (e-mail como canal consolidado em `CanalLembrete` + SMS no checkpoint de 2026-12-07)
 - **PAINEL**: Painel Web - 2026-12-06 - 1 de alta prioridade (sessão e cache no Redis), 0 de média prioridade
@@ -23,7 +23,6 @@ Nenhuma.
 | PostgreSQL como banco relacional | Tecnologia | 150 | 2019-04-02 | Vigente | [Link](./potential-adrs/done/CROSS/postgresql-como-banco-relacional.md) |
 | Hospedagem em VPS única, deploy por `scripts/deploy.sh` | Arquitetura | 125 | 2019-04-02 | Substituída (`cad4e26`) | [Link](./potential-adrs/done/CROSS/hospedagem-em-vps-unica-com-deploy-sh.md) |
 | Migração da VPS para a AWS | Arquitetura | 140 | 2021-06-07 | Vigente | [Link](./potential-adrs/done/CROSS/migracao-da-vps-para-aws.md) |
-| Busca de pacientes com Scout e Meilisearch (PoC) | Tecnologia | 100 | 2023-05-09 | Revertida (`a9de541`, `307e564`, `c99efbb`) | [Link](./potential-adrs/done/CROSS/busca-de-pacientes-com-scout-e-meilisearch.md) |
 | API REST versionada na URL (`/api/v1`) dentro do monólito (origem: API) | Arquitetura | 130 | 2021-02-17 | Vigente | [Link](./potential-adrs/done/CROSS/api-rest-versionada-na-url-dentro-do-monolito.md) |
 | Autenticação da API com Sanctum, token opaco por dispositivo, em vez de JWT (origem: API) | Segurança | 115 | 2021-02-17 | Vigente | [Link](./potential-adrs/done/CROSS/api-autenticacao-com-sanctum-token-opaco-por-dispositivo.md) |
 | Anexos no S3 com URL pré-assinada de curta duração (origem: ANEXOS) | Arquitetura | 110 | 2021-08-10 | Vigente | [Link](./potential-adrs/done/CROSS/anexos-no-s3-com-url-pre-assinada.md) |
@@ -57,10 +56,13 @@ Nenhuma.
 Ver [candidatos-descartados.md](./candidatos-descartados.md).
 
 ## Resumo
-- Alta prioridade: 15 ADRs
+- Alta prioridade: 14 ADRs
 - Média prioridade: 1 ADR
-- Total: 16 ADRs (faixa final: 8 a 16)
+- Total: 15 ADRs (faixa final: 8 a 16)
 - Módulos analisados: 7 de 7
 
 ## Checkpoint com o usuário (2026-12-07)
 - Fase 2 terminou com 18. Corte aprovado: (1) e-mail como canal de lembrete consolidado como "Estado anterior" em `must-document/LEMBRETES/interface-canal-lembrete-e-sms-twilio.md` (a troca de canal foi decidida na mesma conversa de 2020-03-10 e o e-mail nunca foi discutido como escolha própria); (2) anexos no disco local descartado por falhar em "Evidente" (N32 em `candidatos-descartados.md`, mesmo critério de N28) e descrito como "Estado anterior" em `must-document/CROSS/anexos-no-s3-com-url-pre-assinada.md`.
+
+## Revisão após a devolutiva (2026-12-24)
+- A busca de pacientes com Scout e Meilisearch saiu da lista de ADRs: foi um teste de duas semanas, revertido em 2023-06-06, que nunca chegou ao estado atual do sistema; experimento descartado não é matéria de ADR. O rascunho foi removido e o candidato passou para `candidatos-descartados.md` (N35), por falhar em Estável. A ADR do WhatsApp passou de ADR-016 para ADR-015.
